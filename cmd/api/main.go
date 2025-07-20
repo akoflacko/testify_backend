@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"server/internal/config"
 	"server/internal/server"
 )
 
@@ -38,8 +39,15 @@ func gracefulShutdown(apiServer *http.Server, done chan bool) {
 }
 
 func main() {
+	cfg := config.LoadConfig()
+	server := server.NewServer(cfg)
 
-	server := server.NewServer()
+	log.Printf(
+		"Starting server on %s:%s, environment: %s",
+		cfg.Server.Host,
+		cfg.Server.Port,
+		cfg.AppEnv,
+	)
 
 	// Create a done channel to signal when the shutdown is complete
 	done := make(chan bool, 1)
